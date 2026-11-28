@@ -350,49 +350,34 @@ Before I look at your trained model:
 
 > The trained model will outperform the baseline on nuanced 'analysis' posts because fine-tuning helps capture subtle technical citations and architectural metrics that zero-shot general prompts misinterpret
 
-<!-- Both models on the same posts. `python baseline.py --trained results.json`
-     prints this table for you. -->
+Both models were scored on the same 44 held-out posts (seed 42). The baseline is the zero-shot `facebook/bart-large-mnli` model from `baseline.py`. "Trained (before)" is the 3-epoch model from Milestone 4. "Trained (after)" is the 10-epoch model from Milestone 5.
 
-
+```
 Device set to use cpu
-accuracy  0.341               
+accuracy  0.341
 macro F1  0.325
 
   analysis         F1 0.391   (n=11)
   hot_take         F1 0.250   (n=20)
   reaction         F1 0.333   (n=13)
+```
 
-
-| Measure | Baseline | Trained | Difference |
-|---|---|---|---|
-| Overall accuracy |  |  |  |
-| Macro F1 |  |  |  |
-| F1 — `label_one` |  |  |  |
-| F1 — `label_two` |  |  |  |
-
-
-| Measure | Baseline | Trained | Difference |
-|---|---|---|---|
-| Overall accuracy | 0.341 | 0.500 | +0.159 |
-| Macro F1 | 0.325 | 0.318 | -0.007 |
-| F1 — `analysis` | 0.391 | 0.167 | -0.225 |
-| F1 — `hot_take` | 0.250 | 0.645 | +0.395 |
-| F1 — `reaction` | 0.333 | 0.143 | -0.190 |
-
-
-
-
-
+| Measure | Baseline | Trained (before, 3 epochs) | Difference | Trained (after, 10 epochs) | Difference |
+|---|---|---|---|---|---|
+| Overall accuracy | 0.341 | 0.500 | +0.159 | 0.682 | +0.341 |
+| Macro F1 | 0.325 | 0.318 | −0.007 | 0.678 | +0.353 |
+| F1 — `analysis` | 0.391 | 0.167 | −0.225 | 0.667 | +0.276 |
+| F1 — `hot_take` | 0.250 | 0.645 | +0.395 | 0.700 | +0.450 |
+| F1 — `reaction` | 0.333 | 0.143 | −0.190 | 0.667 | +0.333 |
 
 **What I predicted before I looked:**
-<!-- Milestone 1 asks you to write this BEFORE seeing the trained numbers. A
-     prediction made afterwards isn't one. -->
+
+> The trained model will outperform the baseline on nuanced 'analysis' posts because fine-tuning helps capture subtle technical citations and architectural metrics that zero-shot general prompts misinterpret
+
+That is the prediction I wrote in Milestone 1, unchanged. It was wrong for my first trained model and right for the improved one.
 
 **What the gap actually means:**
-<!-- If the baseline matched your trained model, your fine-tuning added
-     nothing — and that is a real finding, not a failure. Say it plainly. -->
-
-
+The first trained model added almost nothing over the baseline. Its accuracy beat the baseline by 0.159, but only because it guessed `hot_take` (the most common label) for almost every post. Its macro F1 was the same as the baseline's (0.318 vs. 0.325) and its `analysis` F1 was much worse (0.167 vs. 0.391), so my prediction failed on `analysis`. After training for 10 epochs the model beats the baseline on every measure, including `analysis` (F1 0.667 vs. 0.391), so fine-tuning did add something once the model learned to leave the majority label. Two limits on that conclusion: this is one seed and 44 comments, so a single post moves accuracy by 0.023, and the numbers do not show that the model learned "technical citations and architectural metrics" specifically. The cross-thread results suggest part of what it learned is each forum's style.
 
 ---
 
@@ -600,24 +585,34 @@ I disagreed with staff on 6 of 30 posts, and every disagreement sits on a bounda
 
 ## The Improvement
 
-**What I changed:**
+**What I changed:** I raised training from 3 to 10 epochs (`EPOCHS = 3` → `EPOCHS = 10` in `takemeter.ipynb`). Learning rate (2e-5), batch size (16), max length (128), the data and the seeds (42, 7, 2024) are unchanged, so only the amount of training differs. The re-run is saved as `results_three_seeds_after.json`, and `results_three_seeds_before.json` is unchanged.
 
-**Which diagnosis pointed at it:**
+**Which diagnosis pointed at it:** Criteria 1, 2, 3 and 5 all trace to the model never leaving the majority label. In the before run it predicted `hot_take` for almost every test comment (seed 42: 20 of 20 `hot_take` right, but only 1 of 11 `analysis` and 1 of 13 `reaction`). Its confidence never passed 0.612, and training loss only fell from about 1.00 to 0.95 against 1.099 for chance. With about 200 training comments and batch size 16, 3 epochs is only about 39 optimizer steps, which looks like underfitting. I did not change the labels or add class weights, because relabelling would change the test data and break the before/after comparison.
 
 ### Run Log — After
 
 | Criterion | Target | Seed 42 | Seed 7 | Seed 2024 | Verdict |
 |---|---|---|---|---|---|
-| 1.  |  |  |  |  |  |
-| 2.  |  |  |  |  |  |
-| 3.  |  |  |  |  |  |
-| 4.  |  |  |  |  |  |
-| 5.  |  |  |  |  |  |
+| 1. Accuracy vs. checklist (+0.10 all 3 seeds) | ≥ +0.10 over checklist (all 3 seeds) | acc 0.682 vs. checklist 0.477 (+0.205) | acc 0.841 vs. checklist 0.545 (+0.296) | acc 0.659 vs. checklist 0.386 (+0.273) | MET |
+| 2. `analysis` precision & recall (all 3 seeds) | P ≥ 0.75 and R ≥ 0.60 (all 3 seeds) | P 0.857 / R 0.545 | P 0.909 / R 0.909 | P 0.538 / R 0.636 | MISSED |
+| 3. Cross-thread accuracy (`r/hardware` ↔ `r/AskReddit`) | ≥ 0.60 & within 0.10 of held-out | H→A 0.570, A→H 0.423 | H→A 0.491, A→H 0.398 | H→A 0.515, A→H 0.350 | MISSED |
+| 4. Self-agreement & Cohen's κ | ≥ 0.85 (34/40), κ ≥ 0.70 | 25/40 = 0.625, κ 0.421 (unchanged: labels were not touched) | (not per seed) | (not per seed) | MISSED |
+| 5. High-conf. (≥ 0.80) acc & coverage (pooled) | Acc ≥ 0.85, cov ≥ 0.25 (pooled) | 45 of 132 pooled predictions ≥ 0.80: coverage 0.341, accuracy 0.911 | (pooled across seeds) | (pooled across seeds) | MET |
 
 **Did it help, and how do I know:**
 
 <!-- If it didn't, say so. Relabelling that didn't help is a genuinely
      interesting result and earns full credit. -->
+
+It helped on the model criteria and could not help on the labelling one. Criteria met went from 0 of 5 to 2 of 5 (criteria 1 and 5), and the evidence is the saved results files:
+- **Collapse gone.** Accuracy rose from 0.500 / 0.455 / 0.477 to 0.682 / 0.841 / 0.659, and macro F1 from 0.318 / 0.208 / 0.291 to 0.678 / 0.846 / 0.637. All three labels are now predicted, where before almost everything was `hot_take`.
+- **Criterion 1 now MET.** The gaps over the checklist are +0.205 / +0.296 / +0.273 against the +0.10 needed.
+- **Criterion 5 now MET.** The model is now sure about a lot more. 45 of 132 pooled predictions (34.1%) were at least 0.80 confident, up from none, and 91.1% of those were right. Only 5.3% fell below 0.50, against 63.6% before.
+- **Criterion 2 still MISSED.** `analysis` precision and recall are 0.857 / 0.545, 0.909 / 0.909 and 0.538 / 0.636, so it holds only on seed 7.
+- **Criterion 3 still MISSED, but moved.** Hardware→AskReddit rose from 0.255 / 0.170 / 0.364 to 0.570 / 0.491 / 0.515, and AskReddit→hardware from 0.309 to 0.423 / 0.398 / 0.350. All six are under the 0.60 floor. Hardware→AskReddit is near the 0.552 majority rate, and the AskReddit-trained model never predicted `analysis`.
+- **Criterion 4 unchanged (MISSED).** I changed the training, not the labels, so self-agreement stays at 25/40 with κ 0.421. A model change cannot fix inconsistent labels.
+
+Caveats: the three seeds range from 0.659 to 0.841, and each test split has only 44 comments, so I would not trust any one number to better than a few points. The validation loss in the 10-epoch runs bottoms out around epochs 5–8 and then rises while the training loss keeps falling (seed 42: about 0.75 at epoch 5 to 0.82 at epoch 10), so 10 epochs is probably a little past the best stopping point and the gains are partly mixed with overfitting.
 
 
 
@@ -627,11 +622,17 @@ I disagreed with staff on 6 of 30 posts, and every disagreement sits on a bounda
 
 <!-- For each criterion still missed: what you'd do, and why you stopped. -->
 
+- **Criterion 2 (`analysis` precision and recall).** I would add more `analysis` examples (about 70 of 288 now) and stop training at the best validation epoch instead of a fixed 10, then check seeds 42 and 2024 again. I stopped because the assignment allows one improvement, and a second change would make the before/after comparison unreadable. With 11 `analysis` comments per test split, one comment moves recall by 0.09, so further tuning would be mostly chasing noise.
+- **Criterion 3 (cross-thread).** I would collect more `analysis` comments from `r/AskReddit` (only 21 now), so a model trained there can learn the label at all, and balance the two threads. I stopped because this is a data limit, not something a training setting can fix. The AskReddit-trained model predicted `analysis` zero times on every seed.
+- **Criterion 4 (self-agreement).** I would tighten the rule for short predictions that contain a number and for one-word answers, relabel the 15 comments I flipped, and repeat a blind relabel at least 3 days later. I stopped because relabelling changes the test data, so it would break the before/after comparison, and the 3-day gap cannot be shortened.
+
 
 
 **The gap between what I meant my labels to capture and what the model
 learned:**
 <!-- Two sentences. Your confusion matrix is the evidence. -->
+
+I meant `analysis` to mean a checkable specific that carries the conclusion, but the model still mixes it up with `hot_take`: on seed 42, 3 of 11 `analysis` comments were called `hot_take`, and on seed 2024, 4 of 11 were. It also scored far below its normal accuracy when tested on the other forum, which suggests part of what it learned is each thread's style (r/hardware reads technical, r/AskReddit short predictions) rather than the label rule.
 
 
 
