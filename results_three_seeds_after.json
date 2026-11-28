@@ -1,0 +1,164 @@
+[
+  {
+    "seed": 42,
+    "n_test": 44,
+    "accuracy": 0.6818181818181818,
+    "f1_macro": 0.6777777777777777,
+    "per_label": {
+      "analysis": {
+        "precision": 0.8571428571428571,
+        "recall": 0.5454545454545454,
+        "f1": 0.6666666666666666,
+        "support": 11
+      },
+      "hot_take": {
+        "precision": 0.7,
+        "recall": 0.7,
+        "f1": 0.7,
+        "support": 20
+      },
+      "reaction": {
+        "precision": 0.5882352941176471,
+        "recall": 0.7692307692307693,
+        "f1": 0.6666666666666666,
+        "support": 13
+      }
+    },
+    "confusion": {
+      "analysis": {
+        "analysis": 6,
+        "hot_take": 3,
+        "reaction": 2
+      },
+      "hot_take": {
+        "analysis": 1,
+        "hot_take": 14,
+        "reaction": 5
+      },
+      "reaction": {
+        "analysis": 0,
+        "hot_take": 3,
+        "reaction": 10
+      }
+    },
+    "confidence": {
+      "mean_when_right": 0.8021793961524963,
+      "mean_when_wrong": 0.6468238830566406,
+      "accuracy_most_confident_third": 0.9285714285714286,
+      "accuracy_least_confident_third": 0.2857142857142857,
+      "n_per_third": 14
+    },
+    "device": "cpu",
+    "device_name": "CPU",
+    "torch_version": "2.14.1+cpu",
+    "max_length": 128
+  },
+  {
+    "seed": 7,
+    "n_test": 44,
+    "accuracy": 0.8409090909090909,
+    "f1_macro": 0.8461197339246119,
+    "per_label": {
+      "analysis": {
+        "precision": 0.9090909090909091,
+        "recall": 0.9090909090909091,
+        "f1": 0.9090909090909091,
+        "support": 11
+      },
+      "hot_take": {
+        "precision": 0.8095238095238095,
+        "recall": 0.85,
+        "f1": 0.8292682926829268,
+        "support": 20
+      },
+      "reaction": {
+        "precision": 0.8333333333333334,
+        "recall": 0.7692307692307693,
+        "f1": 0.8,
+        "support": 13
+      }
+    },
+    "confusion": {
+      "analysis": {
+        "analysis": 10,
+        "hot_take": 1,
+        "reaction": 0
+      },
+      "hot_take": {
+        "analysis": 1,
+        "hot_take": 17,
+        "reaction": 2
+      },
+      "reaction": {
+        "analysis": 0,
+        "hot_take": 3,
+        "reaction": 10
+      }
+    },
+    "confidence": {
+      "mean_when_right": 0.6995816230773926,
+      "mean_when_wrong": 0.6567436456680298,
+      "accuracy_most_confident_third": 0.9285714285714286,
+      "accuracy_least_confident_third": 0.7857142857142857,
+      "n_per_third": 14
+    },
+    "device": "cpu",
+    "device_name": "CPU",
+    "torch_version": "2.14.1+cpu",
+    "max_length": 128
+  },
+  {
+    "seed": 2024,
+    "n_test": 44,
+    "accuracy": 0.6590909090909091,
+    "f1_macro": 0.6368686868686869,
+    "per_label": {
+      "analysis": {
+        "precision": 0.5384615384615384,
+        "recall": 0.6363636363636364,
+        "f1": 0.5833333333333334,
+        "support": 11
+      },
+      "hot_take": {
+        "precision": 0.6666666666666666,
+        "recall": 0.8,
+        "f1": 0.7272727272727273,
+        "support": 20
+      },
+      "reaction": {
+        "precision": 0.8571428571428571,
+        "recall": 0.46153846153846156,
+        "f1": 0.6,
+        "support": 13
+      }
+    },
+    "confusion": {
+      "analysis": {
+        "analysis": 7,
+        "hot_take": 4,
+        "reaction": 0
+      },
+      "hot_take": {
+        "analysis": 3,
+        "hot_take": 16,
+        "reaction": 1
+      },
+      "reaction": {
+        "analysis": 3,
+        "hot_take": 4,
+        "reaction": 6
+      }
+    },
+    "confidence": {
+      "mean_when_right": 0.7752442359924316,
+      "mean_when_wrong": 0.6167430877685547,
+      "accuracy_most_confident_third": 0.9285714285714286,
+      "accuracy_least_confident_third": 0.42857142857142855,
+      "n_per_third": 14
+    },
+    "device": "cpu",
+    "device_name": "CPU",
+    "torch_version": "2.14.1+cpu",
+    "max_length": 128
+  }
+]
