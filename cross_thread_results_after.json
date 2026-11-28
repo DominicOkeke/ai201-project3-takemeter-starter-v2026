@@ -1,0 +1,100 @@
+{
+  "normal_accuracy_by_seed": {
+    "42": 0.6818181818181818,
+    "7": 0.8409090909090909,
+    "2024": 0.6590909090909091
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "train": "r/hardware",
+      "test": "r/AskReddit",
+      "n_test": 165,
+      "accuracy": 0.57,
+      "majority_rate_test": 0.552,
+      "predicted_counts": {
+        "analysis": 36,
+        "hot_take": 62,
+        "reaction": 67
+      },
+      "meets_floor_0.60": false,
+      "within_0.10_of_normal": false
+    },
+    {
+      "seed": 42,
+      "train": "r/AskReddit",
+      "test": "r/hardware",
+      "n_test": 123,
+      "accuracy": 0.423,
+      "majority_rate_test": 0.398,
+      "predicted_counts": {
+        "analysis": 0,
+        "hot_take": 92,
+        "reaction": 31
+      },
+      "meets_floor_0.60": false,
+      "within_0.10_of_normal": false
+    },
+    {
+      "seed": 7,
+      "train": "r/hardware",
+      "test": "r/AskReddit",
+      "n_test": 165,
+      "accuracy": 0.491,
+      "majority_rate_test": 0.552,
+      "predicted_counts": {
+        "analysis": 60,
+        "hot_take": 48,
+        "reaction": 57
+      },
+      "meets_floor_0.60": false,
+      "within_0.10_of_normal": false
+    },
+    {
+      "seed": 7,
+      "train": "r/AskReddit",
+      "test": "r/hardware",
+      "n_test": 123,
+      "accuracy": 0.398,
+      "majority_rate_test": 0.398,
+      "predicted_counts": {
+        "analysis": 0,
+        "hot_take": 99,
+        "reaction": 24
+      },
+      "meets_floor_0.60": false,
+      "within_0.10_of_normal": false
+    },
+    {
+      "seed": 2024,
+      "train": "r/hardware",
+      "test": "r/AskReddit",
+      "n_test": 165,
+      "accuracy": 0.515,
+      "majority_rate_test": 0.552,
+      "predicted_counts": {
+        "analysis": 43,
+        "hot_take": 53,
+        "reaction": 69
+      },
+      "meets_floor_0.60": false,
+      "within_0.10_of_normal": false
+    },
+    {
+      "seed": 2024,
+      "train": "r/AskReddit",
+      "test": "r/hardware",
+      "n_test": 123,
+      "accuracy": 0.35,
+      "majority_rate_test": 0.398,
+      "predicted_counts": {
+        "analysis": 0,
+        "hot_take": 101,
+        "reaction": 22
+      },
+      "meets_floor_0.60": false,
+      "within_0.10_of_normal": false
+    }
+  ],
+  "all_pass": false
+}

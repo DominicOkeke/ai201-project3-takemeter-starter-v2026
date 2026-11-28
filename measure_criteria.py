@@ -3,6 +3,8 @@ Unit 6, Milestone 4 — measures criteria 3, 4 and 5 (criteria.md).
 
     python measure_criteria.py cross          # criterion 3: train on one thread, test on the other
     python measure_criteria.py confidence     # criterion 5: per-prediction confidence, 3 seeds, pooled
+    python measure_criteria.py cross after    # same, with the Milestone 5 setting (10 epochs)
+    python measure_criteria.py confidence after
     python measure_criteria.py relabel-make   # criterion 4: writes relabel_blind.csv (no labels shown)
     python measure_criteria.py relabel-score  # criterion 4: scores the filled-in relabel_blind.csv
 
@@ -18,7 +20,9 @@ from sklearn.model_selection import train_test_split
 
 LABELS = ["analysis", "hot_take", "reaction"]
 SEEDS = [42, 7, 2024]
-BASE_MODEL, EPOCHS, LR, BATCH, MAX_LENGTH = "distilbert-base-uncased", 3, 2e-5, 16, 128
+BASE_MODEL, LR, BATCH, MAX_LENGTH = "distilbert-base-uncased", 2e-5, 16, 128
+LABEL = "after" if len(sys.argv) == 3 and sys.argv[2] == "after" else "before"
+EPOCHS = 10 if LABEL == "after" else 3   # Milestone 5 improvement: 3 -> 10 epochs
 
 
 def norm(t):
@@ -76,7 +80,7 @@ def train_and_predict(train_df, val_df, test_df, seed):
 
 def cmd_cross():
     df = load_labels()
-    before = {r["seed"]: r["accuracy"] for r in json.load(open("results_three_seeds_before.json"))}
+    before = {r["seed"]: r["accuracy"] for r in json.load(open(f"results_three_seeds_{LABEL}.json"))}
     normal = float(np.mean(list(before.values())))
     rows = []
     for seed in SEEDS:
@@ -95,14 +99,14 @@ def cmd_cross():
         r["within_0.10_of_normal"] = r["accuracy"] >= round(before[r["seed"]], 3) - 0.10
     json.dump({"normal_accuracy_by_seed": before, "rows": rows,
                "all_pass": all(r["meets_floor_0.60"] and r["within_0.10_of_normal"] for r in rows)},
-              open("cross_thread_results.json", "w"), indent=2)
-    print("\nWrote cross_thread_results.json. all_pass =",
+              open("cross_thread_results.json" if LABEL == "before" else "cross_thread_results_after.json", "w"), indent=2)
+    print(f"\nWrote cross_thread results ({LABEL}). all_pass =",
           all(r["meets_floor_0.60"] and r["within_0.10_of_normal"] for r in rows))
 
 
 def cmd_confidence():
     df = load_labels()
-    before = {r["seed"]: r for r in json.load(open("results_three_seeds_before.json"))}
+    before = {r["seed"]: r for r in json.load(open(f"results_three_seeds_{LABEL}.json"))}
     preds, per_seed = [], []
     for seed in SEEDS:
         _, _, test = split_dataset(df, seed)
@@ -125,7 +129,7 @@ def cmd_confidence():
            "max_confidence": round(float(p.confidence.max()), 3),
            "per_seed_check_vs_saved_run": per_seed,
            "passes": bool(hi.any() and right[hi].mean() >= 0.85 and hi.mean() >= 0.25)}
-    json.dump({"summary": res, "predictions": preds}, open("confidence_predictions_before.json", "w"), indent=2)
+    json.dump({"summary": res, "predictions": preds}, open(f"confidence_predictions_{LABEL}.json", "w"), indent=2)
     print(json.dumps(res, indent=2))
 
 
@@ -160,6 +164,6 @@ def cmd_relabel_score():
 if __name__ == "__main__":
     cmds = {"cross": cmd_cross, "confidence": cmd_confidence,
             "relabel-make": cmd_relabel_make, "relabel-score": cmd_relabel_score}
-    if len(sys.argv) != 2 or sys.argv[1] not in cmds:
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in cmds or (len(sys.argv) == 3 and sys.argv[2] != "after"):
         sys.exit(__doc__)
     cmds[sys.argv[1]]()
